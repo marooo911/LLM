@@ -1,0 +1,14 @@
+# Backend LLM Studio — versions validées (Python 3.12, Windows 11)
+# PyTorch CPU (plus léger) : pip install torch --index-url https://download.pytorch.org/whl/cpu
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+pydantic-settings==2.16.4
+sqlalchemy==2.1.10
+httpx==0.29.0
+python-multipart==0.0.34
+pymupdf==2.2
+chromadb==1.5.9
+sentence-transformers==6.3.0
+transformers==5.26.0
+torch==2.15.0
+pytest==9.2.0

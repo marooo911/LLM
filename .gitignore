@@ -1,0 +1,25 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Données générées à l'exécution
+data/llm_studio.db
+data/vectorstore/
+data/documents/
+data/runtime_settings.json
+data/evaluation/results/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Présentation (dépendances Node)
+docs/presentation/node_modules/
