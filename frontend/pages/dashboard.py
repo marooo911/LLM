@@ -14,6 +14,10 @@ except api.APIError as exc:
     show_error(exc)
     st.info("Démarrez le backend : `cd backend` puis `uvicorn app.main:app --port 8000`.")
     st.stop()
+if h is None:
+    st.warning("Le backend met du temps à répondre (modèle en cours de chargement ou calcul en cours). "
+                "Rechargez la page dans quelques secondes.")
+    st.stop()
 
 c = st.columns(5)
 c[0].metric("Conversations", s["conversations"])

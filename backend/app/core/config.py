@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     llm_provider: str = "huggingface"
     llm_model: str = "Qwen/Qwen2.5-0.5B-Instruct"
 
-    ollama_base_url: str = "http://localhost:11434"
+    ollama_base_url: str = "http://127.0.0.1:11434"
     openai_base_url: str = "https://api.mistral.ai/v1"
     openai_api_key: str = ""
     openai_models: str = "mistral-small-latest"  # liste séparée par des virgules

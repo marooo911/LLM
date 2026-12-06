@@ -76,9 +76,9 @@ def stream(path: str, json: dict):
         raise APIError(f"Backend injoignable sur {BACKEND_URL}.") from exc
 
 
-@st.cache_data(ttl=15, show_spinner=False)
+@st.cache_data(ttl=60, show_spinner=False)
 def health() -> dict | None:
     try:
-        return _handle(requests.get(f"{BACKEND_URL}/api/health", timeout=10))
+        return _handle(requests.get(f"{BACKEND_URL}/api/health", timeout=20))
     except Exception:
         return None

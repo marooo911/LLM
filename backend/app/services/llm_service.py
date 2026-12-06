@@ -112,7 +112,7 @@ class OllamaProvider(LLMProvider):
             raise LLMError("Délai dépassé : le modèle Ollama met trop de temps à répondre.") from exc
 
     def list_models(self) -> list[str]:
-        r = httpx.get(f"{self.base_url}/api/tags", timeout=3)
+        r = httpx.get(f"{self.base_url}/api/tags", timeout=1.5)
         r.raise_for_status()
         return sorted(m["name"] for m in r.json().get("models", []))
 
@@ -342,6 +342,7 @@ class LLMService:
             "mock": MockProvider(),
         }
         self.runtime = self._load_runtime()
+        self._status_cache: tuple[float, dict] | None = None
 
     # -- configuration persistée (page Settings) --------------------------
     def _load_runtime(self) -> RuntimeConfig:
@@ -397,6 +398,15 @@ class LLMService:
         return prov.stream(messages, mdl, self._params(temperature, max_tokens)), prov.name, mdl
 
     def status(self) -> dict:
+        # Mis en cache 30 s : sonder Ollama à chaque page rendait l'interface lente.
+        now = time.monotonic()
+        if self._status_cache and now - self._status_cache[0] < 30:
+            return self._status_cache[1]
+        out = self._compute_status()
+        self._status_cache = (now, out)
+        return out
+
+    def _compute_status(self) -> dict:
         out = {}
         for name, prov in self.providers.items():
             if name == "mock":
