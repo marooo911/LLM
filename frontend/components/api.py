@@ -15,7 +15,7 @@ class APIError(Exception):
 
 
 def _headers() -> dict:
-    return {"X-User-Id": st.session_state.get("user_id", "demo")}
+    return {"X-User-Id": (st.session_state.get("user_id") or "demo").strip() or "demo"}
 
 
 def _handle(r: requests.Response):

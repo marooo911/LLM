@@ -4,6 +4,7 @@ from __future__ import annotations
 import uuid
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -26,12 +27,14 @@ async def upload_document(file: UploadFile = File(...), user: str = Depends(curr
     content = await file.read(settings.max_pdf_mb * 1024 * 1024 + 1)
     filename = safe_filename(file.filename or "document.pdf")
     try:
-        validate_pdf(filename, content, settings.max_pdf_mb, settings.max_pdf_pages)
+        await run_in_threadpool(validate_pdf, filename, content, settings.max_pdf_mb, settings.max_pdf_pages)
     except ValidationError as exc:
         raise HTTPException(400, str(exc)) from exc
     doc_id = str(uuid.uuid4())
     try:
-        info = get_rag_service().index_document(doc_id, user, filename, content)
+        # Indexation (et éventuel téléchargement du modèle d'embeddings) exécutée dans un
+        # thread : sinon elle bloquerait la boucle asynchrone et tout le serveur.
+        info = await run_in_threadpool(lambda: get_rag_service().index_document(doc_id, user, filename, content))
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     # Copie locale du PDF (dossier par utilisateur), utile pour la traçabilité.

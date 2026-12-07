@@ -289,11 +289,10 @@ class HuggingFaceProvider(LLMProvider):
         return list(self.models)
 
     def is_available(self) -> bool:
-        try:
-            import transformers  # noqa: F401
-            return True
-        except ImportError:
-            return False
+        # find_spec vérifie la présence du paquet SANS l'importer : un import peut
+        # bloquer pendant qu'un autre thread charge ou télécharge un modèle.
+        import importlib.util
+        return importlib.util.find_spec("transformers") is not None
 
 
 # --------------------------------------------------------------------------
