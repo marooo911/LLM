@@ -1,0 +1,14 @@
+# Ne jamais envoyer les secrets ni les données locales dans l'image
+.env
+.git
+.venv
+**/__pycache__
+.pytest_cache
+data/llm_studio.db
+data/vectorstore
+data/documents
+data/runtime_settings.json
+data/evaluation/results
+data/hf_cache
+docs
+tests

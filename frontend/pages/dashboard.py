@@ -31,7 +31,7 @@ cols = st.columns(3)
 for col, (name, info) in zip(cols, h["providers"].items()):
     with col:
         status = "🟢 disponible" if info["available"] else "🔴 indisponible"
-        models = ", ".join(f"`{m}`" for m in info["models"][:4]) or "—"
+        models = ", ".join(f"<code>{m}</code>" for m in info["models"][:4]) or "—"
         card(f"{name} — {status}", f"Modèles : {models}")
 st.caption(f"Modèle actif : **{h['runtime']['provider']} · {h['runtime']['model']}** "
            f"(température {h['runtime']['temperature']}, top-k RAG {h['runtime']['top_k']})")

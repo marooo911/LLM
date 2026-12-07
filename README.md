@@ -136,7 +136,17 @@ cd frontend; ..\.venv\Scripts\streamlit run app.py
 - Interface : http://localhost:8501
 - API + Swagger : http://localhost:8000/docs
 
-Avec Docker : `docker compose up --build` (ajouter `--profile ollama` pour Ollama).
+Avec Docker (testé avec Docker 29.8 sous Windows) :
+
+```powershell
+docker compose build      # première fois : long (~3,3 Go, PyTorch CPU inclus)
+docker compose up         # backend + frontend, puis http://localhost:8501
+docker compose down       # arrêt
+```
+
+Fermer d'abord l'application lancée en Python : les ports 8000 et 8501 doivent être libres. Les modèles
+Hugging Face sont téléchargés dans le volume `app_data` au premier usage. Ollama est optionnel
+(`docker compose --profile ollama up`) : son image et ses modèles représentent plusieurs Go à télécharger.
 
 ## 8. Tests
 

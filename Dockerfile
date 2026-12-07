@@ -1,7 +1,8 @@
 # Image unique utilisée par les services backend et frontend (voir docker-compose.yml).
 FROM python:3.12-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
+    PIP_DEFAULT_TIMEOUT=300 PIP_RETRIES=10 PIP_ROOT_USER_ACTION=ignore
 WORKDIR /app
 
 # PyTorch version CPU (beaucoup plus légère que la version CUDA).
