@@ -68,7 +68,7 @@ Binôme : **A** = théorie, **B** = réalisation et démo. Chacun doit pouvoir r
 ## 4. Check-list de la veille
 
 - [ ] `python -m pytest` → tout est vert
-- [ ] `python scripts/run_experiment.py` → résultats copiés dans le rapport et la diapositive 13
+- [x] `python scripts/run_experiment.py` → résultats copiés dans le rapport et la diapositive 13 (exécution du 07/12/2026)
 - [ ] Captures d'écran des 8 pages dans le diaporama
 - [ ] Noms, encadrant et date complétés dans le rapport et la page de garde
 - [ ] Démo répétée deux fois, chronométrée

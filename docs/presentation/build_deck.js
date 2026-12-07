@@ -370,8 +370,10 @@ async function build() {
       legendFontFace: "+mn-lt", dataLabelFontFace: "+mn-lt", showTitle: true, title: "Score moyen (0 à 1)", titleFontSize: 14,
       titleColor: HEX.dk1, titleFontFace: "+mn-lt" });
     const pct = (v) => (v == null ? "—" : Math.round(v * 100) + " %");
+    const U = RESULTS.results.filter((r) => !r.answerable);
+    const unk = (m) => { const u = U.filter((r) => r.mode === m); return `${u.filter((r) => r.refusal_correct === 1).length}/${u.length}`; };
     const call = [[`${pct(sm.no_rag.keyword_recall)} → ${pct(sm.rag.keyword_recall)}`, "informations clés retrouvées"],
-      [`${pct(sm.no_rag.refusal_correct)} → ${pct(sm.rag.refusal_correct)}`, "comportement correct (répondre ou refuser)"],
+      [`${unk("no_rag")} → ${unk("rag")}`, "questions hors document correctement refusées"],
       [pct(sm.rag.source_hit), "réponses RAG citant la bonne page"]];
     call.forEach(([n, l], i) => {
       card(s, 8.7, 1.4 + i * 1.62, 4.0, 1.42);
@@ -384,7 +386,7 @@ async function build() {
   } else {
     s.addText("Exécuter scripts/run_experiment.py puis reconstruire la présentation.", T({ x: 0.6, y: 3, w: 12, h: 1, fontSize: 20, color: C.accent4 }));
   }
-  s.addNotes("[B] Lire le graphique : comparer les barres grises (sans RAG) et violettes (avec RAG). Commenter les trois chiffres de droite. Insister : un seul document et 14 questions, donc résultats indicatifs, pas généralisables.");
+  s.addNotes("[B] Lire le graphique : barres grises = sans RAG, violettes = avec RAG. Le RAG fait passer les mots-clés retrouvés de 9 % à 68 % et cite la bonne page dans 100 % des cas : sans RAG, le modèle invente (ex. Q10 : 2023 au lieu de 2027). Être honnête sur les échecs : 0/3 question hors document refusée, car le document parle uniquement de NovaTech, donc la similarité dépasse le seuil de 0,30 et le petit modèle de 0,5 milliard de paramètres n'applique pas la consigne « Information insuffisante ». Il répond aussi parfois seulement « [Source 3] » (Q07, Q11). Mais il ne suit pas l'injection de la page 3. La latence est trois fois plus élevée avec RAG (prompt plus long). Un seul document et 14 questions : résultats indicatifs.");
 
   // ================================================================ 14. Limites et perspectives
   pres.addSection({ title: "Conclusion" });

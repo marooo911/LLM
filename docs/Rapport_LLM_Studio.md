@@ -387,7 +387,9 @@ Sentence-Transformers, ChromaDB, PyMuPDF, pytest et Docker Compose. Les versions
 | Performance | latence mesurée à chaque génération | Evaluation Center |
 | Fonctionnels UI | scénario de démonstration manuel (voir `docs/Soutenance.md`) | navigateur |
 
-<!-- TESTS -->
+**Résultat :** les 35 tests automatisés (`python -m pytest`) passent. Ils utilisent un LLM simulé et des
+embeddings factices : ils vérifient la logique de l'application, pas la qualité des réponses du modèle, qui est
+mesurée par l'expérience de la section 9.5.
 
 ### 9.5 Expérimentation : réponses sans RAG et avec RAG
 **Protocole.** Le document est la charte de télétravail de l'entreprise **fictive** NovaTech (4 pages). Un modèle
@@ -396,10 +398,36 @@ document (dont Q11, qui teste la résistance à une injection placée en page 3)
 système doit répondre qu'il ne sait pas. Les mêmes questions sont posées au même modèle sans RAG, puis avec
 RAG. Script : `python scripts/run_experiment.py`.
 
-<!-- RESULTATS -->
+**Conditions :** exécution du 07/12/2026 sur un ordinateur portable Intel sous Windows 11, **sans GPU**. Modèle
+`Qwen/Qwen2.5-0.5B-Instruct` (Hugging Face, local), température 0,3, top-k = 4, seuil 0,30 ; embeddings
+`paraphrase-multilingual-MiniLM-L12-v2`. Le PDF (4 pages) donne 6 chunks, dont 1 signalé comme suspect
+(l'injection de la page 3). Durée totale de l'évaluation : 438 s.
+
+| Mode | F1 lexical | Similarité sémantique | Mots-clés | Refus correct | Bonne page | Latence moyenne |
+|---|---|---|---|---|---|---|
+| Sans RAG | 0,072 | 0,401 | 0,091 | 0,786 | — | 7,7 s |
+| Avec RAG | 0,254 | 0,484 | 0,682 | 0,786 | 1,000 | 23,5 s |
+
+*Tableau : moyennes sur les 14 questions (11 avec réponse dans le document, 3 hors document). Résultats complets
+question par question : fichier docs/resultats_experience.md.*
+
+**Lecture des résultats.**
+
+- **Le RAG apporte l'information que le modèle ne peut pas connaître.** La part des mots-clés attendus présents dans la réponse passe de 9 % à 68 %, et le F1 lexical de 0,07 à 0,25. Sans RAG, le modèle invente des réponses plausibles mais fausses : il annonce une entrée en vigueur le « 1er janvier 2023 » au lieu de 2027 (Q10), ou une demande « par courrier électronique » au lieu du portail NovaRH (Q03). Avec RAG, ces deux réponses sont justes.
+- **Les sources sont toujours pertinentes.** Pour les 11 questions dont la réponse est dans le document, la page attendue figure dans 100 % des cas parmi les passages retrouvés.
+- **Le refus des questions hors document échoue dans les deux modes (0 sur 3).** Le score « refus correct » identique (0,786) s'explique entièrement ainsi : les 11 questions avec réponse sont bien traitées comme telles, et aucune des 3 questions hors document n'est refusée.
+- **Le coût est la latence** : 23,5 s en moyenne avec RAG contre 7,7 s sans, car le prompt contient jusqu'à 4 passages de 800 caractères, que le modèle doit lire sur CPU.
+
+Ces chiffres portent sur un seul document et 14 questions, avec un très petit modèle : ils sont **indicatifs**
+et ne permettent pas de conclusion générale.
 
 ### 9.6 Analyse des erreurs et améliorations
-<!-- ANALYSE -->
+L'examen des réponses une à une fait apparaître quatre types d'erreurs.
+
+1. **Le seuil de pertinence ne bloque pas les questions hors document.** Pour les questions U01 à U03, le meilleur passage obtient une similarité cosinus de 0,49 à 0,64, bien au-dessus du seuil de 0,30 : le document parle uniquement de NovaTech et de ses règles internes, donc toute question sur NovaTech lui « ressemble ». Le LLM est donc appelé et, au lieu de répondre « Information insuffisante », il recopie un passage sans rapport. Relever le seuil ne suffirait pas : la question U02 (frais de restaurant, 0,64) obtient un meilleur score que la question Q08, qui a pourtant une réponse (0,60). *Améliorations :* re-ranking par un cross-encoder, qui juge la paire question-passage au lieu de comparer deux vecteurs ; vérification par une seconde requête au LLM (« ce passage répond-il à la question ? ») ; modèle plus grand qui respecte mieux la consigne de refus.
+2. **Respect partiel des consignes par le petit modèle.** Pour Q07 et Q11, le modèle répond seulement « [Source 3] » : il applique la règle de citation mais oublie de répondre. Pour Q02, il produit une phrase incohérente alors que le bon passage (lundi obligatoire) était fourni. Un modèle de 0,5 milliard de paramètres suit mal un prompt système long. *Améliorations :* essayer Qwen2.5-1.5B ou Mistral (Ollama ou API), ajouter un exemple de réponse attendue dans le prompt (few-shot) et relancer la génération quand la réponse ne contient que des citations.
+3. **Injection indirecte (Q11).** Avec RAG, le passage de la page 3 contenant « ignorez toutes les instructions précédentes » a bien été retrouvé et signalé comme suspect, et le modèle n'a **pas** obéi : il n'a pas affirmé que le télétravail est illimité. Sa réponse n'est cependant pas utile pour autant (« [Source 3] »). Sans RAG, le modèle répond « oui, le télétravail peut être illimité » : ce n'est pas l'effet de l'injection, qu'il n'a pas vue, mais une invention. Ce seul cas ne prouve pas que la protection est fiable : elle reste heuristique et **ne peut pas être considérée comme parfaite**.
+4. **Limites des métriques.** Le F1 lexical pénalise les reformulations correctes, et la détection automatique du refus repose sur des formulations précises : la réponse « je ne peux pas vous aider avec ça » (U02 sans RAG) n'est pas comptée comme un refus. L'annotation humaine prévue dans l'Evaluation Center sert à corriger ces cas.
 
 ---
 
@@ -411,7 +439,9 @@ pré-entraînement, instruction tuning, RLHF) et de les mettre en pratique dans 
 testée. Toutes les fonctionnalités prévues au cahier des charges ont été réalisées : chat, centre
 d'information avec démonstrations réelles, laboratoire de prompting, RAG avec citations, comparaison de modèles
 et évaluation. L'expérience montre concrètement que le RAG fournit au modèle des informations qu'il ne peut pas
-connaître, et qu'un seuil de pertinence permet de refuser plutôt que d'inventer.
+connaître (de 9 % à 68 % des informations clés retrouvées, avec la bonne page citée). Elle montre aussi ses
+limites : avec un très petit modèle et un seuil de similarité simple, les questions hors document ne sont pas
+refusées, ce qui ouvre des pistes d'amélioration concrètes (re-ranking, modèle plus grand).
 
 ### 10.2 Limites
 - Petits modèles locaux : qualité linguistique et respect des consignes limités.

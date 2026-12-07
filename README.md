@@ -35,7 +35,7 @@ limitées ?*
 | Base vectorielle | **ChromaDB** (persistante, similarité cosinus) | Métadonnées (page, propriétaire) → citations + contrôle d'accès |
 | PDF | **PyMuPDF** | Extraction rapide page par page |
 | Données | **SQLite** + SQLAlchemy 2 | Conversations, documents, évaluations |
-| Tests | **pytest** + TestClient | 40+ tests, LLM simulé, hors ligne |
+| Tests | **pytest** + TestClient | 35 tests, LLM simulé, hors ligne |
 | Déploiement | **Docker Compose** | Reproductibilité |
 
 LangChain n'est **pas** utilisé : le pipeline RAG est écrit à la main pour que chaque étape soit explicable.
