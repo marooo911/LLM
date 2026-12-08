@@ -27,7 +27,7 @@ Binôme : **A** = théorie, **B** = réalisation et démo. Chacun doit pouvoir r
 
 ## 2. Scénario de démonstration (5 min, à répéter 2 fois)
 
-**Avant d'entrer** : backend et frontend lancés, PDF NovaTech déjà indexé, une évaluation déjà exécutée
+**Avant d'entrer** : lancer `lancer_demo.ps1` 5 minutes avant (il fait tout ce qui suit sauf l'indexation et l'évaluation, déjà enregistrées pour l'utilisateur « demo »).  backend et frontend lancés, PDF NovaTech déjà indexé, une évaluation déjà exécutée
 (l'évaluation complète prend plusieurs minutes sur CPU), modèle déjà chargé (poser une question test).
 
 1. **Dashboard** (20 s) : statistiques, fournisseurs disponibles.

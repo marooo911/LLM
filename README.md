@@ -133,6 +133,13 @@ cd backend; ..\.venv\Scripts\uvicorn app.main:app --port 8000
 cd frontend; ..\.venv\Scripts\streamlit run app.py
 ```
 
+Ou en un clic, pour une démonstration (démarre les deux serveurs, préchauffe tous les modèles hors ligne,
+puis ouvre le navigateur) :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\lancer_demo.ps1
+```
+
 - Interface : http://localhost:8501
 - API + Swagger : http://localhost:8000/docs
 

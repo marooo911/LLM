@@ -210,8 +210,12 @@ class HuggingFaceProvider(LLMProvider):
                 tokenizer = AutoTokenizer.from_pretrained(model_name)
                 is_seq2seq = bool(getattr(config, "is_encoder_decoder", False))
                 cls = AutoModelForSeq2SeqLM if is_seq2seq else AutoModelForCausalLM
-                model = cls.from_pretrained(model_name)
                 device = "cuda" if torch.cuda.is_available() else "cpu"
+                # Sur CPU, on force le float32 : certains modèles (dont Qwen2.5) sont publiés en
+                # bfloat16, que la plupart des processeurs grand public calculent lentement.
+                # Mesuré sur un i5-12450HX : 60 tokens en 16,4 s (bfloat16) contre 7,5 s (float32).
+                dtype = torch.float32 if device == "cpu" else "auto"
+                model = cls.from_pretrained(model_name, dtype=dtype)
                 model.to(device).eval()
             except Exception as exc:
                 raise LLMError(f"Impossible de charger le modèle « {model_name} » : {exc}") from exc
