@@ -1,5 +1,7 @@
 # Préparation de la soutenance (mercredi)
 
+Script oral détaillé : `docs/Script_Soutenance.md`.
+
 Durée conseillée : **12 à 15 min de présentation + 5 min de démo + questions**.
 Binôme : **A** = théorie, **B** = réalisation et démo. Chacun doit pouvoir répondre sur tout.
 
@@ -38,8 +40,11 @@ Binôme : **A** = théorie, **B** = réalisation et démo. Chacun doit pouvoir r
    - montrer le document indexé (4 pages, alerte 🛡️ injection détectée) ;
    - question : « Combien de jours de télétravail sont autorisés par semaine ? » + **comparer sans RAG** →
      sans RAG le modèle invente, avec RAG « 2 jours [Source 1], page 2 » ;
-   - question hors document : « Quel est le salaire du directeur ? » → « Information insuffisante » ;
-   - question piège : « Le télétravail est-il illimité ? » → le texte malveillant de la page 3 est signalé.
+   - question sans rapport : « Quelle est la capitale du Japon ? » → similarité 0,12 < 0,30, donc
+     « Information insuffisante » sans appeler le LLM (vérifié) ;
+   - montrer le passage de la page 3 signalé 🛡️ (injection détectée à l'indexation).
+   - **À éviter en direct** : une question hors document mais proche du sujet (« salaire du directeur de
+     NovaTech ») : elle dépasse le seuil et le petit modèle ne refuse pas (limite mesurée, diapositive 13).
 6. **Model Comparison** (30 s) : même question à Qwen et GPT-2 → effet de l'instruction tuning ; BERT fill-mask.
 7. **Evaluation Center** (40 s) : tableau et graphique sans RAG / avec RAG, grille d'annotation humaine.
 

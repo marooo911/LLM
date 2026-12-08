@@ -412,7 +412,7 @@ async function build() {
   s.addText("Conclusion", { placeholder: "title" });
   const concl = [["LuGraduationCap", "Comprendre", "Attention, Transformer, entraînement : un LLM prédit le token suivant."],
     ["LuPackage", "Réaliser", "Une application complète, modulaire et testée (35 tests)."],
-    ["LuShieldCheck", "Fiabiliser", "Le RAG ancre les réponses dans des sources et permet de refuser."]];
+    ["LuShieldCheck", "Fiabiliser", "Le RAG ancre les réponses dans des sources citées ; le refus reste à améliorer."]];
   for (const [i, [ic, t, d]] of concl.entries()) {
     const y = 1.55 + i * 1.6;
     await badge(s, ic, 0.6, y, 0.9, [C.accent1, C.accent2, C.accent3][i]);
@@ -427,7 +427,7 @@ async function build() {
   s.addText(refs.map((r, j) => ({ text: r, options: { bullet: true, breakLine: j < refs.length - 1 } })),
     T({ x: 7.6, y: 2.3, w: 4.85, h: 4.1, fontSize: 14, color: C.background1, paraSpaceAfter: 8, valign: "top" }));
   s.addText("Merci de votre attention — questions ?", T({ x: 0.6, y: 6.35, w: 6.4, h: 0.5, fontSize: 18, bold: true, color: C.accent3 }));
-  s.addNotes("[A] Répondre à la problématique : les LLMs génèrent par prédiction du token suivant grâce à l'attention ; le RAG améliore nettement la fiabilité sur des connaissances documentaires, avec des limites. Merci.");
+  s.addNotes("[A] Répondre à la problématique : les LLMs génèrent par prédiction du token suivant grâce à l'attention ; le RAG améliore nettement l'exactitude sur des connaissances documentaires, mais savoir refuser reste difficile pour un petit modèle. Merci.");
 
   const out = path.join(__dirname, "LLM_Studio_Soutenance.pptx");
   await pres.writeFile({ fileName: out });
